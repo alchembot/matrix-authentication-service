@@ -202,6 +202,7 @@ export const PasswordFields: React.FC<{
   confirmServerErrors,
 }) => {
   const { t } = useTranslation();
+  const passwordRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState("");
 
@@ -212,6 +213,7 @@ export const PasswordFields: React.FC<{
 
         <Form.PasswordControl
           required
+          ref={passwordRef}
           autoComplete="new-password"
           autoFocus={autoFocus}
           // Re-check the confirmation once the first field settles, so a stale
@@ -224,6 +226,7 @@ export const PasswordFields: React.FC<{
 
         <PasswordComplexityFeedback
           password={password}
+          controlRef={passwordRef}
           minimumPasswordComplexity={minimumPasswordComplexity}
         />
 

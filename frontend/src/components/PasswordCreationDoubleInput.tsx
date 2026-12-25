@@ -20,6 +20,7 @@ export default function PasswordCreationDoubleInput({
   forceShowNewPasswordInvalid?: boolean;
 }): React.ReactElement {
   const { t } = useTranslation();
+  const newPasswordRef = useRef<HTMLInputElement>(null);
   const newPasswordAgainRef = useRef<HTMLInputElement>(null);
   const [newPassword, setNewPassword] = useState("");
 
@@ -32,6 +33,7 @@ export default function PasswordCreationDoubleInput({
 
         <Form.PasswordControl
           required
+          ref={newPasswordRef}
           autoComplete="new-password"
           onBlur={() =>
             newPasswordAgainRef.current?.value &&
@@ -42,6 +44,7 @@ export default function PasswordCreationDoubleInput({
 
         <PasswordComplexityFeedback
           password={newPassword}
+          controlRef={newPasswordRef}
           minimumPasswordComplexity={minimumPasswordComplexity}
         />
 

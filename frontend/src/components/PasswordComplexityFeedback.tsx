@@ -6,6 +6,7 @@
 // Please see LICENSE files in the repository root for full details.
 
 import { Form, Progress } from "@vector-im/compound-web";
+import { type RefObject, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePasswordComplexity } from "../utils/usePasswordComplexity";
@@ -19,9 +20,23 @@ const TINTS = ["red", "red", "orange", "lime", "green"] as const;
 const PasswordComplexityFeedback: React.FC<{
   password: string;
   minimumPasswordComplexity: number;
-}> = ({ password, minimumPasswordComplexity }) => {
+  /** The password input, to validate it again when its score changes */
+  controlRef: RefObject<HTMLInputElement | null>;
+}> = ({ password, minimumPasswordComplexity, controlRef }) => {
   const { t } = useTranslation();
   const complexity = usePasswordComplexity(password);
+  const tooWeak = complexity.score < minimumPasswordComplexity;
+  const tooWeakRef = useRef(tooWeak);
+
+  // The score can arrive after the field was validated on blur. The form only
+  // validates again on a native change event, and until then the field would
+  // stay invalid and block the submission.
+  useEffect(() => {
+    tooWeakRef.current = tooWeak;
+    if (!tooWeak && controlRef.current?.validity.customError) {
+      controlRef.current.dispatchEvent(new Event("change"));
+    }
+  }, [tooWeak, controlRef]);
 
   return (
     <>
@@ -37,8 +52,8 @@ const PasswordComplexityFeedback: React.FC<{
         <Form.HelpMessage key={suggestion}>{suggestion}</Form.HelpMessage>
       ))}
 
-      {complexity.score < minimumPasswordComplexity && (
-        <Form.ErrorMessage match={() => true}>
+      {tooWeak && (
+        <Form.ErrorMessage match={() => tooWeakRef.current}>
           {t("frontend.password_strength.too_weak")}
         </Form.ErrorMessage>
       )}
